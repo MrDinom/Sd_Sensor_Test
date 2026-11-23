@@ -115,7 +115,7 @@ motor BL16 = motor(PORT16, ratio6_1, true);
 motor FR1 = motor(PORT1, ratio6_1, false);
 motor BR19 = motor(PORT19, ratio6_1, false);
 motor Llift = motor(PORT15, ratio36_1, false);
-motor Rlift = motor(PORT16, ratio36_1, false); //reverse later
+motor Rlift = motor(PORT9, ratio36_1, true); //reverse NOW!!
 motor_group Lift = motor_group(Rlift, Llift);
 motor claw = motor(PORT2, ratio36_1, true);
 motor_group RD = motor_group(FR1, BR19);
@@ -206,32 +206,7 @@ void pre_auton(void) {
   Controller1_precision = 2;
   Twait = 1;
   C2screen = 0;
-  while (C2screen == 0) {
-    Controller2.Screen.setCursor(1, 1);
-    Controller2.Screen.print(printToController1_numberFormat(), static_cast<float>(SpeedChange));
-    Controller2.Screen.setCursor(2, 1);
-    Controller2.Screen.print(printToController1_numberFormat(), static_cast<float>(TurnChange));
-    Controller2.Screen.clearScreen();
-    
-  }
 
-  while (C2screen == 1) {
-    Controller2_precision = 2;
-    Controller2.Screen.setCursor(1, 1);
-    Controller2.Screen.print(printToController2_numberFormat(), static_cast<float>(FR1.temperature(percent)));
-    Controller2.Screen.print(" FR");
-    Controller2.Screen.setCursor(2, 1);
-    Controller2.Screen.print(printToController2_numberFormat(), static_cast<float>(FL10.temperature(percent)));
-    Controller2.Screen.print(" FL");
-    Controller2.Screen.setCursor(3, 1);
-    Controller2.Screen.print(printToController2_numberFormat(), static_cast<float>(BR19.temperature(percent)));
-    Controller2.Screen.print(" BR");
-    Controller2.Screen.setCursor(4, 1);
-    Controller2.Screen.print(printToController2_numberFormat(), static_cast<float>(BL16.temperature(percent)));
-    Controller2.Screen.print(" BL");
-  wait(0.3, seconds);
-    
-  }
 }
 
 /*---------------------------------------------------------------------------*/
@@ -313,32 +288,37 @@ void usercontrol(void) {
   BR19.setVelocity((((Controller1.Axis3.position() * SpeedChange) - (Controller1.Axis1.position() * TurnChange)) ), percent);
   FL10.spin(forward);
   FR1.spin(forward);
-  BL16.spin(reverse);
+  BL16.spin(forward);
   BR19.spin(forward);
-
+  Controller1.Screen.print(C2screen);
+  Controller1.Screen.clearScreen();
+  Controller1.Screen.setCursor(1, 1);
   wait(5, msec);               // prevent wasted resources.
   }
 }
 
 void nextscreen() {
+  if (Twait == 1) {
+  Twait = 0;
   C2screen = C2screen + 1;
+  wait(50, msec);
+  Twait = 1;
+  }
 }
 
 void lastscreen() {
+  if (Twait == 1) {
+  Twait = 0;
   C2screen = C2screen - 1;
+  wait(50, msec);
+  Twait = 1;
+  }
 }
 
 // Main will set up the competition functions and callbacks.
 //
 int main() {
   // Set up callbacks for autonomous and driver control periods.
-
-  // Run the pre-autonomous function.
-  pre_auton();
-
-  // Prevent main from exiting with an infinite loop.
-  while (true) {
-    wait(100, msec);
   Controller1.ButtonL2.pressed(LiftD);
   Controller1.ButtonL1.pressed(Liftup);
   Controller1.ButtonR2.pressed(clawC);
@@ -349,12 +329,50 @@ int main() {
   Controller2.ButtonRight.pressed(TU);
   Controller2.ButtonA.pressed(nextscreen);
   Controller2.ButtonY.pressed(lastscreen);
-  if (C2screen < 1) {
-    C2screen = 0;
+  // Run the pre-autonomous function.
+  pre_auton();
+
+  // Prevent main from exiting with an infinite loop.
+  while (true) {
+    wait(100, msec);
+
+  if (C2screen > 1) {
+    C2screen = 1;
+    Controller2.Screen.clearScreen();
+    wait(0.2, seconds);
+    Controller2.Screen.clearScreen();
   }
 
-  if (C2screen > 0) {
-    C2screen = 1;
+  if (C2screen < 0) {
+    C2screen = 0;
+    Controller2.Screen.clearScreen();
+    wait(0.2, seconds);
+    Controller2.Screen.clearScreen();
+  }
+
+    while (C2screen == 0) {
+    Controller2.Screen.setCursor(1, 1);
+    Controller2.Screen.print(printToController1_numberFormat(), static_cast<float>(SpeedChange));
+    Controller2.Screen.setCursor(2, 1);
+    Controller2.Screen.print(printToController1_numberFormat(), static_cast<float>(TurnChange));
+    
+  }
+
+  while (C2screen == 1) {
+    Controller2_precision = 2;
+    Controller2.Screen.setCursor(1, 1);
+    Controller2.Screen.print(printToController2_numberFormat(), static_cast<float>(FR1.temperature(percent)));
+    Controller2.Screen.print(" FR");
+    Controller2.Screen.setCursor(2, 1);
+    Controller2.Screen.print(printToController2_numberFormat(), static_cast<float>(FL10.temperature(percent)));
+    Controller2.Screen.print(" FL");
+    Controller2.Screen.setCursor(1, 10);
+    Controller2.Screen.print(printToController2_numberFormat(), static_cast<float>(BR19.temperature(percent)));
+    Controller2.Screen.print(" BR");
+    Controller2.Screen.setCursor(2, 10);
+    Controller2.Screen.print(printToController2_numberFormat(), static_cast<float>(BL16.temperature(percent)));
+    Controller2.Screen.print(" BL");
+    
   }
 
   }
