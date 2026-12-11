@@ -121,7 +121,14 @@ motor claw = motor(PORT15, ratio36_1, true);
 motor_group RD = motor_group(FR1, BR19);
 motor_group LD = motor_group(FL10, BL16);
 drivetrain Drivetrain = drivetrain(LD, RD, 299.24, 320, 40, mm, 0.75);
+motor dscore = motor(PORT20, ratio18_1, false);
 bool clawOpen = false;
+
+void unscore() {
+  dscore.spin(forward);
+  waitUntil((!Controller1.ButtonA.pressing()));
+  dscore.stop();
+}
 
 void Liftup() {
   Lift.spin(forward);
@@ -323,6 +330,7 @@ int main() {
   Controller1.ButtonL1.pressed(Liftup);
   Controller1.ButtonR2.pressed(clawC);
   Controller1.ButtonR1.pressed(clawO);
+  Controller1.ButtonA.pressed(unscore);
   Controller2.ButtonDown.pressed(VD);
   Controller2.ButtonUp.pressed(VU);
   Controller2.ButtonLeft.pressed(TD);
