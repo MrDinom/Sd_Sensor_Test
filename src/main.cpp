@@ -121,7 +121,7 @@ motor claw = motor(PORT15, ratio36_1, true);
 motor_group RD = motor_group(FR1, BR19);
 motor_group LD = motor_group(FL10, BL16);
 drivetrain Drivetrain = drivetrain(LD, RD, 299.24, 320, 40, mm, 0.75);
-motor dscore = motor(PORT20, ratio18_1, false);
+motor dscore = motor(PORT20, ratio18_1, true);
 bool clawOpen = false;
 
 void unscore() {
@@ -204,8 +204,6 @@ void pre_auton(void) {
   Lift.setMaxTorque(100, percent);
   claw.setVelocity(40, percent);
   claw.setMaxTorque(100, percent);
-  claw.spin(reverse);
-  wait(1000, msec);
   Lift.stop(hold);
   claw.stop();
   SpeedChange = 1;
@@ -225,7 +223,7 @@ void pre_auton(void) {
 /*                                                                           */
 /*  You must modify the code to add your own robot specific commands here.   */
 /*---------------------------------------------------------------------------*/
-
+/*
 void autonomous(void) {
   Lift.setVelocity(25, percent);
   LD.setVelocity(25, percent);
@@ -275,7 +273,7 @@ void autonomous(void) {
   claw.stop(hold);  // stack second pin
 
 }
-
+*/
 /*---------------------------------------------------------------------------*/
 /*                                                                           */
 /*                              User Control Task                            */
@@ -322,6 +320,16 @@ void lastscreen() {
   }
 }
 
+void F_it_up() {
+  SpeedChange = 1;
+  TurnChange = 1;
+}
+
+void comfort() {
+  SpeedChange = 0.2;
+  TurnChange = 0.2; 
+}
+
 // Main will set up the competition functions and callbacks.
 //
 int main() {
@@ -337,6 +345,9 @@ int main() {
   Controller2.ButtonRight.pressed(TU);
   Controller2.ButtonA.pressed(nextscreen);
   Controller2.ButtonY.pressed(lastscreen);
+  Controller2.ButtonX.pressed(F_it_up);
+  Controller1.ButtonUp.pressed(F_it_up);
+  Controller1.ButtonDown.pressed(comfort);
   // Run the pre-autonomous function.
   pre_auton();
 
